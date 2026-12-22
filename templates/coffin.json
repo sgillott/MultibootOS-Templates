@@ -1,0 +1,65 @@
+{
+  // coffin by coffin team.
+  // Sizes are in GB. A partition taken from the source ("from") gets its exact size from the image at build time.
+  // What is the same for every version is at the top; "versions" lists each release, newest first (PLAN.md 22.5, R3).
+  "name": "coffin",
+  "author": "coffin team",
+  "description": "Ready-to-boot OS3.9+ distribution with a setup wizard and a maintenance mode.",
+  "intro": "coffin is a ready-to-boot AmigaOS 3.9+ distribution for AC68080 and PiStorm systems, with a setup wizard on first boot.",
+  "website": "https://getcoffin.net/",
+  "licence": "Free. Bundles Roadshow and iBrowse as demos, which show reminders until bought.",
+  "licenceRequirement": "free",
+  "order": 50,
+  "colours": {"light": "#4A4A4A", "dark": "#9A9A9A"},
+  "bootMenu": {"label": "CoffinOS", "startsFrom": "DH0"},
+  "versions": [
+    // coffin R65 (OS3.9+ distribution for AC68080 and PiStorm), made by the owner from coffin_r65_32GB.img: a bare hard-disk image with
+    // its own RDB (128 heads, 32 sectors, PDS3 with 1024-byte blocks), no MBR. The source is the folder holding that file.
+    // Without a signature it shows as User generated and is built as a custom entry (PLAN.md 25.5a), so "script" and "flag" are not given.
+    // Do not release it signed yet: an Official template needs both, and its script on the activation server.
+    // DH0 cannot be read file by file (hst.imager 2.0.719 stops at its soft links), so it has no smallest and is always copied as blocks.
+    // DH3 is coffin's Maintenance Mode partition and keeps its size. smallest is used space x 1.10 in whole 2 MB cylinders (19 Nov 2026).
+    // The ROM coffin's readme says to copy to the FAT32 partition: kick.rom of the coffin download. For your own unsigned copy, give its full path here.
+    {
+      "id": "coffin-r65",
+      "version": "R65",
+      "download": "https://getcoffin.net/#download",
+      "rom": "kick.rom",
+      "geometry": {"heads": 128, "sectors": 32},
+      "sources": [
+        {
+          "label": "Folder with the coffin image",
+          "hint": "Folder holding coffin_r65_32GB.img",
+          "recognisedAs": "coffin R65",
+          "kind": "folder"
+        }
+      ],
+      "partitions": [
+        {"device": "DH0", "volume": "System", "dosType": "PDS3", "blockSize": 1024, "from": {"file": "coffin_r65_32GB.img", "partition": 1}, "size": 0.31, "fixed": true, "bootable": true, "bootPriority": 1},
+        {"device": "DH3", "volume": "Restore", "dosType": "PDS3", "blockSize": 1024, "from": {"file": "coffin_r65_32GB.img", "partition": 2}, "size": 0.31, "files": 325, "fixed": true},
+        {"device": "DH2", "volume": "MyFiles", "dosType": "PDS3", "blockSize": 1024, "from": {"file": "coffin_r65_32GB.img", "partition": 3}, "size": 5.4, "smallest": 2.87, "shrinkOrder": 2, "files": 711},
+        {
+          "device": "DH1",
+          "volume": "Programs",
+          "dosType": "PDS3",
+          "blockSize": 1024,
+          "from": {"file": "coffin_r65_32GB.img", "partition": 4},
+          "size": 24.03,
+          "smallest": 23.35,
+          "shrinkOrder": 1,
+          "files": 371347
+        }
+      ],
+      "messages": [
+        {
+          "kind": "info",
+          "text": "Point MultibootOS to the folder holding coffin_r65_32GB.img, unpacked from the coffin download."
+        },
+        {
+          "kind": "warning",
+          "text": "coffin is built for its own Kickstart (kick.rom in the download), not for AmigaOS 3.1.4 or 3.2 ROMs."
+        }
+      ]
+    }
+  ]
+}
