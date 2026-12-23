@@ -1,5 +1,5 @@
 #:property PublishAot=false
-// Signs MultibootOS template files (PLAN.md 25.2). Never part of the builder; run it with the .NET 10 SDK:
+// Signs MultibootOS template files. Never part of the builder; run it with the .NET 10 SDK:
 //   dotnet run sign-template.cs -- keygen <private-key.pem>                 new key pair; prints the public half for the builder's TrustedKey
 //   dotnet run sign-template.cs -- sign <private-key.pem> <key id> <file>...  signs each template file, replacing its old signature
 // The signature is the file's last line, "// signature: <key id> <base64>", over every byte above it with LF line ends.
