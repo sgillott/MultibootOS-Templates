@@ -1,13 +1,13 @@
 {
   // AmigaOS 4.1 Final Edition on AmiPi603 by itk80 (https://github.com/itk80/AmiPi603, MPL-2.0): an emulated PowerPC 603e on a Blizzard PPC,
   // built on Emu68 by Michal Schulz and the PiStorm by Claude Schwarz. On a MultibootOS card: Raspberry Pi 4 or CM4 in a PiStorm32-lite.
-  // Sizes are in GB. A partition taken from the source ("from") gets its exact size from the image at build time.
+  // Sizes are in GB.
   // What is the same for every version is at the top; "versions" lists each release, newest first.
-  "name": "AmigaOS 4.1 (AmiPi603)",
-  "shortName": "AmiPi603",
-  "author": "itk80",
+  "name": "AmigaOS 4.1",
+  "shortName": "AmigaOS 4.1",
+  "author": "Hyperion Entertainment, with AmiPi603 by itk80",
   "description": "AmigaOS 4.1 Final Edition on an emulated PowerPC, with RTG and Warp3D on HDMI.",
-  "intro": "AmiPi603 by itk80 runs AmigaOS 4.1 Final Edition on an Amiga 1200 with a PiStorm32-lite. It is built on Emu68 by Michal Schulz and the PiStorm by Claude Schwarz, and is its own Pi firmware: the menu restarts the Pi into it, and the next start returns to the menu.",
+  "intro": "Runs AmigaOS 4.1 Final Edition on an Amiga 1200 with a PiStorm32-lite, using AmiPi603 by itk80. The menu restarts the Raspberry Pi into it, and the next start brings the menu back.",
   "website": "https://itk80.github.io/AmiPi603/",
   "licence": "AmiPi603 is free software (MPL-2.0). AmigaOS 4.1 Final Edition (Hyperion Entertainment) and the Kickstart are commercial: the image is built from your own copies, and neither is included.",
   "licenceRequirement": "userSupplied",
@@ -22,100 +22,44 @@
     {"name": "PiStorm32-lite", "role": "The Amiga 1200 adapter AmiPi603 runs on", "author": "PiStorm project", "url": "https://github.com/PiStorm/pistorm32-lite-hardware"},
     {"name": "AmigaOS 4.1 Final Edition", "role": "The operating system, from your own installation media", "author": "Hyperion Entertainment", "url": "https://www.hyperion-entertainment.com"}
   ],
-  // Only for this hardware: the user confirms it in the application, and the menu script checks it again on the Amiga. AmiPi603 also runs on a
+  // Only for this hardware: the card and the page say so, and the menu script checks it on the Amiga. AmiPi603 also runs on a
   // Raspberry Pi 5, but MultibootOS's menu runs on Emu68, which MultibootOS does not start on a Pi 5.
   "requires": {"pi": ["pi4", "cm4"], "pistorm": ["pistorm32lite"]},
   // startsFrom is not used by the AmiPi603 script (no BootControl): AmiPi603 boots its own disk area.
-  "bootMenu": {"label": "AmigaOS 4.1 (AmiPi603)", "script": "AmiPi603", "flag": "amipi603", "startsFrom": "PPC0"},
+  "bootMenu": {"label": "AmigaOS 4.1", "script": "AmiPi603", "flag": "amipi603", "startsFrom": "PPC0"},
   "versions": [
-    // An AmiPi603 card image made by AmiPi603 Card Maker (or tools/mkcard/amipi603-mkcard.py) from the user's own FE Classic ISO, FE updates
-    // and Kickstart 3.1, then prepared by amipi603-multibootos-prepare.py: its FAT partition gains the AmiPi603/ folder (with the firmware
-    // of the release below, for the chosen video standard) and config_amipi603.txt, its System partition S:MultibootOS-Return, the MBOSFAT
-    // mountlist and the User-Startup lines that run it. The RDB is in MBR entry 2, 16 heads x 32 sectors (256 KiB cylinders).
-    // DOS7 partitions cannot be copied file by file (Planner.CanFileCopy), so both keep their size and are copied as blocks.
+    // The build makes the system disk itself ("maker", AmiPi603.cs): it downloads the newest AmiPi603 release and runs that release's own card
+    // builder on the user's Final Edition Classic CD, updates and Kickstart. No AmiPi603 file or version is named here, so this file stays right.
     {
-      "id": "amipi603-0.3.0",
-      "version": "0.3.0",
-      "download": "https://github.com/itk80/AmiPi603/releases/tag/v0.3.0",
+      "id": "amipi603-4.1",
+      "version": "4.1 Final Edition",
+      "maker": "amipi603",
       "geometry": {"heads": 16, "sectors": 32},
       // This RDB is the first 0x76 entry in the MBR table and holds only these partitions. AmiPi603's firmware uses
       // the first 0x76 entry as its disk (firmware/src/boards/sdcard.c), so the core's ADH0 and the other systems go to later entries.
       "firstMbrEntry": true,
-      // The DOS7 file system (AmigaOS 4.1 FastFileSystem 53.2 from the user's ISO) comes from the source RDB,
+      // The DOS7 file system (AmigaOS 4.1 FastFileSystem 53.2 from the user's CD) comes from the made disk's RDB,
       // not taken from the core's ADH0/L/FastFileSystem.
       "fileSystemsFrom": "source",
-      // The user chooses the video standard; it picks the release zip below. Only AmiPi603.img differs (the Paula clock).
+      // It picks the AmiPi603 release zip. Only AmiPi603.img differs (the Paula clock).
       "choices": [
-        {"id": "standard", "label": "Video standard", "default": "pal",
+        {"id": "standard", "label": "Video standard of your Amiga", "default": "pal",
          "options": [{"id": "pal", "label": "PAL (Europe)"}, {"id": "ntsc", "label": "NTSC (America, Japan)"}]}
       ],
-      // The AmiPi603 firmware the builder downloads and checks, then writes to the card's FAT. "latest" in the
-      // application is a check only: a newer release is reported, and used once a reviewed template names it with its digests.
-      // "drivers": the image's own must be the release's; those ending in ? may be absent.
-      "release": {
-        "repository": "itk80/AmiPi603",
-        "tag": "v0.3.0",
-        "asset": "AmiPi603-0.3.0-{standard}.zip",
-        "sha256": {
-          "pal": "978daf76448317a725e9ad3bca79da28b449fcdb0376445b9eecbec577aef690",
-          "ntsc": "8abe7121c0b243c64411e42820457c2694de3318cd00d42cbdaf8f0d97771191"
-        },
-        "files": {"AmiPi603.img": "AmiPi603/AmiPi603.img", "emu68.dtbo": "AmiPi603/overlays/emu68.dtbo", "minirom.bin": "AmiPi603/rom-bppc.bin@512K"},
-        "drivers": {
-          "amigappc-sd.device": "PPC0:Kickstart/amigappc-sd.device",
-          "amigappc-usb.device": "PPC0:Kickstart/amigappc-usb.device?",
-          "AmigaPPCRTG.card": "PPC0:Libs/Picasso96/AmigaPPCRTG.card?",
-          "W3D_AmigaPPC.library": "PPC0:Libs/Warp3D/HWDrivers/W3D_AmigaPPC.library?",
-          "amigappc-net.device": "PPC0:Devs/Networks/amigappc-net.device?",
-          "wifistatus": "PPC0:C/wifistatus?"
-        }
-      },
-      // From the prepared image's FAT partition to the card's, at the same paths (Builder: "Files a distribution brings on its own image's FAT").
-      "imageFiles": [
-        "config_amipi603.txt",
-        "AmiPi603/AmiPi603.img",
-        "AmiPi603/rom-bppc.bin",
-        "AmiPi603/bcm2711-rpi-4-b.dtb",
-        "AmiPi603/overlays/emu68.dtbo",
-        "AmiPi603/overlays/disable-bt.dtbo",
-        "AmiPi603/start4.elf",
-        "AmiPi603/fixup4.dat",
-        "AmiPi603/LICENCE.broadcom",
-        "AmiPi603/COPYING.linux",
-        "AmiPi603/CYPRESS-COPYRIGHT.txt",
-        "AmiPi603/SHA256SUMS.json"
-      ],
+      // In order of preference: AmiPi603 and this builder were tried with the A1200 3.1 one; AmiPi603 says any Kickstart 3.x of 512 KB.
+      "roms": [{"any": ["kick31-a1200", "kick39106-a1200", "kick40068-a4000"]}],
       "sources": [
         {
-          "label": "AmiPi603 card image, prepared for MultibootOS",
-          "hint": "The .img made by amipi603-multibootos-prepare.py",
-          "recognisedAs": "AmiPi603 0.3.0 (AmigaOS 4.1 FE)",
-          "kind": "file"
+          "label": "Folder with your AmigaOS 4.1 files",
+          "hint": "The CD image (.iso) and any update archives (.lha)",
+          "kind": "folder"
         }
       ],
       "partitions": [
         // Boot priority below ABS (2): under Emu68 the menu must still start first. Under AmiPi603 it is the only bootable partition it sees.
-        {"device": "PPC0", "volume": "System", "dosType": "DOS7", "from": {"mbr": 2, "partition": 1, "device": "DH0"}, "size": 2.1454, "fixed": true, "bootable": true, "bootPriority": -1},
-        // Card Maker's Work partition: 2, 8 or 16 GB, read exactly from the image at build time. The image must have one.
-        {"device": "PPC1", "volume": "Work", "dosType": "DOS7", "from": {"mbr": 2, "partition": 2, "device": "DH1", "anySize": true}, "size": 2.1475, "fixed": true}
-      ],
-      "messages": [
-        {
-          "kind": "warning",
-          "text": "On a MultibootOS card, AmigaOS 4.1 (AmiPi603) runs only on an Amiga 1200 with a PiStorm32-lite and a Raspberry Pi 4 or Compute Module 4. AmiPi603 also supports the Raspberry Pi 5, but the MultibootOS menu does not run on one yet."
-        },
-        {
-          "kind": "info",
-          "text": "Requirements: Amiga 1200, PiStorm32-lite, Raspberry Pi 4, Compute Module 4 or Raspberry Pi 5, Kickstart 3.x, and your own AmigaOS 4.1 Final Edition Classic installation media. Optionally, supply official Hyperion Final Edition update archives you own (Update 1, Update 2 53.14 and Update 3 53.34). The image builder currently expects a 512 KiB Kickstart dump (the tested setup used 3.1). OS4, its SDK, Kickstart, original accelerator firmware and commercial software are not included. (From the AmiPi603 README.)"
-        },
-        {
-          "kind": "info",
-          "text": "AmiPi603 is by itk80 (github.com/itk80/AmiPi603, MPL-2.0), built on Emu68 by Michal Schulz and the PiStorm by Claude Schwarz. Report AmiPi603 problems to the AmiPi603 project, not to Emu68."
-        },
-        {
-          "kind": "info",
-          "text": "Make the image with AmiPi603 Card Maker 0.3.0 from the AmiPi603 release page: choose your ISO, Kickstart and updates, a Work partition of any size, and save it as an image file. Prepare it with amipi603-multibootos-prepare.py, choosing PAL or NTSC, then choose the prepared image below."
-        }
+        {"device": "PPC0", "volume": "System", "dosType": "DOS7", "from": {"file": "disk.hdf", "partition": 1}, "size": 2.1454, "fixed": true, "bootable": true, "bootPriority": -1},
+        // New and empty, so it can have any size.
+        {"device": "PPC1", "volume": "Work", "dosType": "DOS7", "size": 4, "smallest": 0.5}
       ]
     }
   ]
