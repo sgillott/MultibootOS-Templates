@@ -14,21 +14,25 @@
   "bootMenu": {"label": "CoffinOS", "script": "Coffin", "flag": "coffin", "startsFrom": "DH0"},
   "versions": [
     // coffin R65 (OS3.9+ distribution for AC68080 and PiStorm), made by the owner from coffin_r65_32GB.img: a bare hard-disk image with
-    // its own RDB (128 heads, 32 sectors, PDS3 with 1024-byte blocks), no MBR. The source is the folder holding that file.
+    // its own RDB (128 heads, 32 sectors, PDS3 with 1024-byte blocks), no MBR. The source is the download (.7z), that file, or its folder.
     // Its menu script (Coffin) and Emu68 config (config_coffin.txt) are in the MultibootOS core repository.
     // DH0 cannot be read file by file (hst.imager 2.0.719 stops at its soft links), so it has no smallest and is always copied as blocks.
     // DH3 is coffin's Maintenance Mode partition and keeps its size. smallest is used space x 1.10 in whole 2 MB cylinders (19 Nov 2026).
-    // The ROM coffin's readme says to copy to the FAT32 partition: kick.rom of the coffin download, read from the source folder.
+    // The ROM: the readme says to copy "kick.rom" to the FAT32 partition, but the R65 download has none. The image's own coffin.rom is
+    // used: R63's kick.rom byte for byte, apart from version texts, the CoffinLib version (65, which R65's startup asks for) and the checksum.
     {
       "id": "coffin-r65",
       "version": "R65",
       "download": "https://getcoffin.net/#download",
       "rom": "kick.rom",
+      "romFrom": "DH0:Devs/Kickstarts/coffin.rom",
+      "wifi": "DH0:Prefs/Env-Archive/Sys/Wireless.prefs",
+      "wifiInterface": "DH0:Devs/NetInterfaces/WiFiPi",
       "geometry": {"heads": 128, "sectors": 32},
       "sources": [
         {
-          "label": "Folder with the coffin image",
-          "hint": "Folder holding coffin_r65_32GB.img and kick.rom",
+          "label": "coffin download or image",
+          "hint": "coffin_r65_32GB.7z, coffin_r65_32GB.img, or the folder holding the image",
           "recognisedAs": "coffin R65",
           "kind": "folder"
         }
@@ -52,11 +56,15 @@
       "messages": [
         {
           "kind": "info",
-          "text": "Point MultibootOS to the folder holding coffin_r65_32GB.img and kick.rom, unpacked from the coffin download."
+          "text": "Choose coffin_r65_32GB.7z as you downloaded it, or the coffin_r65_32GB.img from it."
         },
         {
           "kind": "warning",
-          "text": "coffin is built for its own Kickstart (kick.rom in the download), not for AmigaOS 3.1.4 or 3.2 ROMs."
+          "text": "coffin is built for its own Kickstart, not for AmigaOS 3.1.4 or 3.2 ROMs. MultibootOS takes that Kickstart from the image."
+        },
+        {
+          "kind": "info",
+          "text": "coffin starts with its network off. To use your Wi-Fi, run its Network Setup Wizard (Tools/NetWizard) once: choose Roadshow, WLAN and DHCP, then let it connect automatically."
         }
       ]
     }
