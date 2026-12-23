@@ -1,7 +1,7 @@
 {
   // Amiga Game Selector by Paul Vince.
   // Sizes are in GB. A partition taken from the source ("from") gets its exact size from the image at build time.
-  // What is the same for every version is at the top; "versions" lists each release, newest first (PLAN.md 22.5, R3).
+  // What is the same for every version is at the top; "versions" lists each release, newest first.
   "name": "Amiga Game Selector",
   "shortName": "AGS",
   "author": "Paul Vince",

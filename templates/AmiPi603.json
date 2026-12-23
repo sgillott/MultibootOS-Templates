@@ -2,7 +2,7 @@
   // AmigaOS 4.1 Final Edition on AmiPi603 by itk80 (https://github.com/itk80/AmiPi603, MPL-2.0): an emulated PowerPC 603e on a Blizzard PPC,
   // built on Emu68 by Michal Schulz and the PiStorm by Claude Schwarz. On a MultibootOS card: Raspberry Pi 4 or CM4 in a PiStorm32-lite.
   // Sizes are in GB. A partition taken from the source ("from") gets its exact size from the image at build time.
-  // What is the same for every version is at the top; "versions" lists each release, newest first (PLAN.md 22.5, R3).
+  // What is the same for every version is at the top; "versions" lists each release, newest first.
   "name": "AmigaOS 4.1 (AmiPi603)",
   "shortName": "AmiPi603",
   "author": "itk80",
@@ -14,7 +14,7 @@
   "order": 15,
   "colours": {"light": "#1F6F8B", "dark": "#4FA3C2"},
   "selectedByDefault": false,
-  // NEW (builder change 6): the same shape as app.json's credit items, for the Credits page's "Distributions" group.
+  // The same shape as app.json's credit items, for the Credits page's "Distributions" group.
   "credits": [
     {"name": "AmiPi603", "role": "AmigaOS 4.1 on an emulated PowerPC for PiStorm32-lite (MPL-2.0)", "author": "itk80", "url": "https://github.com/itk80/AmiPi603"},
     {"name": "Emu68", "role": "The 68k JIT and Raspberry Pi firmware AmiPi603 is built on", "author": "Michal Schulz and contributors", "url": "https://github.com/michalsc/Emu68"},
@@ -22,7 +22,7 @@
     {"name": "PiStorm32-lite", "role": "The Amiga 1200 adapter AmiPi603 runs on", "author": "PiStorm project", "url": "https://github.com/PiStorm/pistorm32-lite-hardware"},
     {"name": "AmigaOS 4.1 Final Edition", "role": "The operating system, from your own installation media", "author": "Hyperion Entertainment", "url": "https://www.hyperion-entertainment.com"}
   ],
-  // NEW (builder change 3): offered only for this hardware; the menu script checks it again on the Amiga. AmiPi603 also runs on a
+  // Only for this hardware: the user confirms it in the application, and the menu script checks it again on the Amiga. AmiPi603 also runs on a
   // Raspberry Pi 5, but MultibootOS's menu runs on Emu68, which MultibootOS does not start on a Pi 5.
   "requires": {"pi": ["pi4", "cm4"], "pistorm": ["pistorm32lite"]},
   // startsFrom is not used by the AmiPi603 script (no BootControl): AmiPi603 boots its own disk area.
@@ -38,19 +38,20 @@
       "version": "0.3.0",
       "download": "https://github.com/itk80/AmiPi603/releases/tag/v0.3.0",
       "geometry": {"heads": 16, "sectors": 32},
-      // NEW (builder change 1): this RDB is the first 0x76 entry in the MBR table and holds only these partitions. AmiPi603's firmware uses
+      // This RDB is the first 0x76 entry in the MBR table and holds only these partitions. AmiPi603's firmware uses
       // the first 0x76 entry as its disk (firmware/src/boards/sdcard.c), so the core's ADH0 and the other systems go to later entries.
       "firstMbrEntry": true,
-      // NEW (builder change 2): the DOS7 file system (AmigaOS 4.1 FastFileSystem 53.2 from the user's ISO) is imported from the source RDB
-      // ("rdb fs import"), not taken from the core's ADH0/L/FastFileSystem.
+      // The DOS7 file system (AmigaOS 4.1 FastFileSystem 53.2 from the user's ISO) comes from the source RDB,
+      // not taken from the core's ADH0/L/FastFileSystem.
       "fileSystemsFrom": "source",
-      // NEW (builder change 5): the user chooses the video standard; it picks the release zip below. Only AmiPi603.img differs (the Paula clock).
+      // The user chooses the video standard; it picks the release zip below. Only AmiPi603.img differs (the Paula clock).
       "choices": [
         {"id": "standard", "label": "Video standard", "default": "pal",
          "options": [{"id": "pal", "label": "PAL (Europe)"}, {"id": "ntsc", "label": "NTSC (America, Japan)"}]}
       ],
-      // NEW (builder change 5): the AmiPi603 firmware the builder downloads and checks, then writes to the card's FAT. "latest" in the
+      // The AmiPi603 firmware the builder downloads and checks, then writes to the card's FAT. "latest" in the
       // application is a check only: a newer release is reported, and used once a reviewed template names it with its digests.
+      // "drivers": the image's own must be the release's; those ending in ? may be absent.
       "release": {
         "repository": "itk80/AmiPi603",
         "tag": "v0.3.0",
@@ -59,7 +60,15 @@
           "pal": "978daf76448317a725e9ad3bca79da28b449fcdb0376445b9eecbec577aef690",
           "ntsc": "8abe7121c0b243c64411e42820457c2694de3318cd00d42cbdaf8f0d97771191"
         },
-        "files": {"AmiPi603.img": "AmiPi603/AmiPi603.img", "emu68.dtbo": "AmiPi603/overlays/emu68.dtbo", "minirom.bin": "AmiPi603/rom-bppc.bin@512K"}
+        "files": {"AmiPi603.img": "AmiPi603/AmiPi603.img", "emu68.dtbo": "AmiPi603/overlays/emu68.dtbo", "minirom.bin": "AmiPi603/rom-bppc.bin@512K"},
+        "drivers": {
+          "amigappc-sd.device": "PPC0:Kickstart/amigappc-sd.device",
+          "amigappc-usb.device": "PPC0:Kickstart/amigappc-usb.device?",
+          "AmigaPPCRTG.card": "PPC0:Libs/Picasso96/AmigaPPCRTG.card?",
+          "W3D_AmigaPPC.library": "PPC0:Libs/Warp3D/HWDrivers/W3D_AmigaPPC.library?",
+          "amigappc-net.device": "PPC0:Devs/Networks/amigappc-net.device?",
+          "wifistatus": "PPC0:C/wifistatus?"
+        }
       },
       // From the prepared image's FAT partition to the card's, at the same paths (Builder: "Files a distribution brings on its own image's FAT").
       "imageFiles": [
@@ -86,9 +95,9 @@
       ],
       "partitions": [
         // Boot priority below ABS (2): under Emu68 the menu must still start first. Under AmiPi603 it is the only bootable partition it sees.
-        {"device": "PPC0", "volume": "System", "dosType": "DOS7", "from": {"mbr": 2, "partition": 1}, "size": 2.1454, "fixed": true, "bootable": true, "bootPriority": -1},
+        {"device": "PPC0", "volume": "System", "dosType": "DOS7", "from": {"mbr": 2, "partition": 1, "device": "DH0"}, "size": 2.1454, "fixed": true, "bootable": true, "bootPriority": -1},
         // Card Maker's Work partition: 2, 8 or 16 GB, read exactly from the image at build time. The image must have one.
-        {"device": "PPC1", "volume": "Work", "dosType": "DOS7", "from": {"mbr": 2, "partition": 2}, "size": 2.1475, "fixed": true}
+        {"device": "PPC1", "volume": "Work", "dosType": "DOS7", "from": {"mbr": 2, "partition": 2, "device": "DH1", "anySize": true}, "size": 2.1475, "fixed": true}
       ],
       "messages": [
         {
